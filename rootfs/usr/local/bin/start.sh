@@ -2,6 +2,14 @@
 set -e
 PORT="${PORT:-8080}"
 DOMAIN="${RENDER_EXTERNAL_HOSTNAME:-localhost}"
+if [ -z "$UUID" ]; then
+  UUID=$(cat /proc/sys/kernel/random/uuid)
+fi
+if [ -z "$FEED_TOKEN" ]; then
+  FEED_TOKEN=$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')
+fi
+export UUID FEED_TOKEN
+echo "FEED_PATH=/feed-${FEED_TOKEN}"
 mkdir -p /tmp/lists /etc/app/feed /tmp/app
 for f in /etc/app/seeds/*.yaml; do
   b=$(basename "$f")
